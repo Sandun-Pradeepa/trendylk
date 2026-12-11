@@ -12,6 +12,7 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import { useCart } from './context/CartContext'
 import { formatLKR } from './utils/order'
+import Admin from './pages/Admin';
 
 /*function ScrollToTop() {
   const { pathname } = useLocation()
@@ -82,6 +83,7 @@ export default function App() {
             <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
             <Route path="/contact" element={<PageWrapper><Contact /></PageWrapper>} />
             <Route path="*" element={<PageWrapper><Home /></PageWrapper>} />
+            <Route path="/admin" element={<Admin />} />
           </Routes>
         </AnimatePresence>
       </div>

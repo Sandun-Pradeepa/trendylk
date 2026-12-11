@@ -3,14 +3,16 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { PackageSearch, Search } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
 import { CATEGORIES, PHONE_MODELS, PRODUCTS } from '../data/products'
+import { useProducts } from '../hooks/useProducts';
 
 export default function Products() {
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
   const [model, setModel] = useState('All Models')
+  const { products } = useProducts();
 
   const filtered = useMemo(() => {
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       if (category !== 'All' && p.category !== category) return false
       if (model !== 'All Models' && !(p.supportedModels || p.availableModels || []).includes(model)) return false
       if (query.trim()) {
@@ -73,11 +75,10 @@ export default function Products() {
           <button
             key={c}
             onClick={() => setCategory(c)}
-            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition ${
-              category === c
+            className={`shrink-0 rounded-full px-5 py-2.5 text-sm font-semibold transition ${category === c
                 ? 'bg-trendy-orange text-white shadow-soft'
                 : 'bg-white text-trendy-ink shadow-sm ring-1 ring-gray-100 hover:bg-trendy-blush'
-            }`}
+              }`}
           >
             {c}
           </button>
