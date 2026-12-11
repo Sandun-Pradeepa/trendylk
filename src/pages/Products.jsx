@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { PackageSearch, Search } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
-import { CATEGORIES, PHONE_MODELS, PRODUCTS } from '../data/products'
+import { CATEGORIES, PHONE_MODELS } from '../data/products'
 import { useProducts } from '../hooks/useProducts';
 
 export default function Products() {
@@ -27,7 +27,7 @@ export default function Products() {
       }
       return true
     })
-  }, [category, query, model])
+  }, [products, category, query, model])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">

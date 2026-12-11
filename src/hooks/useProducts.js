@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { PRODUCTS as FALLBACK_PRODUCTS } from '../data/products';
+import { PHONE_MODELS, PRODUCTS as FALLBACK_PRODUCTS } from '../data/products';
 
 export function useProducts() {
     const [products, setProducts] = useState(FALLBACK_PRODUCTS);
@@ -13,28 +13,30 @@ export function useProducts() {
         }
 
         setLoading(true);
-        const { data, error } = await supabase
-            .from('products')
-            .select('*')
-            .order('created_at', { ascending: false });
+        try {
+            const { data, error } = await supabase
+                .from('products')
+                .select('*')
+                .order('created_at', { ascending: false });
 
-        if (!error && data && data.length > 0) {
-            const normalized = data.map((row) => ({
-                id: row.id,
-                name: row.name,
-                category: row.category,
-                badge: row.badge || 'New Drop',
-                image: row.image,
-                finish: row.finish || 'Premium Protective Finish',
-                description: row.description || '',
-                supportedModels: row.supported_models || [
-                    'iPhone 11–16 Pro Max',
-                    'Samsung S & A Series',
-                ],
-            }));
-            setProducts(normalized);
+            if (!error && data && data.length > 0) {
+                const normalized = data.map((row) => ({
+                    id: row.id,
+                    name: row.name,
+                    category: row.category,
+                    badge: row.badge || 'New Drop',
+                    image: row.image,
+                    finish: row.finish || 'Premium Protective Finish',
+                    description: row.description || '',
+                    supportedModels: row.supported_models || PHONE_MODELS,
+                }));
+                setProducts(normalized);
+            }
+        } catch (err) {
+            console.error('Failed to fetch products from Supabase:', err);
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
     useEffect(() => {

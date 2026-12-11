@@ -3,16 +3,13 @@ import { motion } from 'framer-motion'
 import { ArrowRight, MessageCircle, Sparkles } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
 import { DiscountBanner, Reviews, TrustBadges } from '../components/Sections'
-import { HERO_IMAGES, PRODUCTS, WHATSAPP_NUMBER } from '../data/products'
+import { HERO_IMAGES, WHATSAPP_NUMBER } from '../data/products'
 import { useProducts } from '../hooks/useProducts';
 
-const { products } = useProducts();
-const featured = products.slice(0, 4);
-/*const featured = PRODUCTS.filter((p) =>
-  ['Trending', 'Best Seller'].includes(p.badge),
-).slice(0, 8)*/
-
 export default function Home() {
+  const { products } = useProducts();
+  const featured = products.slice(0, 4);
+
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────── */}

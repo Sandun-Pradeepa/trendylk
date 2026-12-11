@@ -125,7 +125,7 @@ export default function ProductCard({ product, index = 0 }) {
       {/* Image — 3:4, hover zoom + quick view */}
       <div className="relative aspect-[3/4] overflow-hidden bg-trendy-blush">
         <img
-          src={product.image || product.images[0]}
+          src={product.image || product.images?.[0] || ''}
           alt={product.name}
           loading="lazy"
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 group-hover:rotate-1"

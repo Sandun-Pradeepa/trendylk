@@ -82,8 +82,8 @@ export default function App() {
             <Route path="/products" element={<PageWrapper><Products /></PageWrapper>} />
             <Route path="/about" element={<PageWrapper><About /></PageWrapper>} />
             <Route path="/contact" element={<PageWrapper><Contact /></PageWrapper>} />
+            <Route path="/admin" element={<PageWrapper><Admin /></PageWrapper>} />
             <Route path="*" element={<PageWrapper><Home /></PageWrapper>} />
-            <Route path="/admin" element={<Admin />} />
           </Routes>
         </AnimatePresence>
       </div>

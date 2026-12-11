@@ -70,7 +70,7 @@ export default function QuickViewModal() {
             <div className="grid sm:grid-cols-2">
               <div className="aspect-[3/4] overflow-hidden bg-trendy-blush sm:aspect-auto sm:h-full">
                 <img
-                  src={product.image || product.images[0]}
+                  src={product.image || product.images?.[0] || ''}
                   alt={product.name}
                   className="h-full w-full object-cover"
                 />

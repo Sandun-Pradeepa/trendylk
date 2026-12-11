@@ -21,6 +21,7 @@ function fileToCompressedBase64(file) {
         reader.onerror = reject;
         reader.onload = (e) => {
             const img = new Image();
+            img.onerror = reject;
             img.onload = () => {
                 const maxDim = 800;
                 let { width, height } = img;
@@ -83,6 +84,7 @@ export default function Admin() {
 
         setDrafts((prev) => [...newDrafts, ...prev]);
         setStatusMsg('');
+        e.target.value = '';
     };
 
     const updateDraft = (localId, field, value) => {
@@ -92,7 +94,11 @@ export default function Admin() {
     };
 
     const removeDraft = (localId) => {
-        setDrafts((prev) => prev.filter((d) => d.localId !== localId));
+        setDrafts((prev) => {
+            const target = prev.find((d) => d.localId === localId);
+            if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+            return prev.filter((d) => d.localId !== localId);
+        });
     };
 
     const analyzeAllWithAI = async () => {
@@ -100,6 +106,7 @@ export default function Admin() {
         setAnalyzing(true);
         setStatusMsg('AI is scanning your phone covers...');
 
+        let failCount = 0;
         for (const draft of drafts) {
             if (draft.status === 'ready' || draft.status === 'published') continue;
             updateDraft(draft.localId, 'status', 'analyzing');
@@ -134,12 +141,17 @@ export default function Admin() {
                 );
             } catch (err) {
                 console.error(err);
+                failCount += 1;
                 updateDraft(draft.localId, 'status', 'error');
             }
         }
 
         setAnalyzing(false);
-        setStatusMsg('AI scan complete! Review details and click Publish All Live.');
+        setStatusMsg(
+            failCount > 0
+                ? `AI scan finished with ${failCount} error(s). Check console or API key and retry.`
+                : 'AI scan complete! Review details and click Publish All Live.'
+        );
     };
 
     const publishAllLive = async () => {
@@ -154,6 +166,7 @@ export default function Admin() {
         setPublishing(true);
         setStatusMsg('Uploading images & publishing to Trendy.lk...');
 
+        let failCount = 0;
         for (const draft of toPublish) {
             try {
                 const ext = draft.file.name.split('.').pop() || 'jpg';
@@ -186,18 +199,28 @@ export default function Admin() {
                 updateDraft(draft.localId, 'status', 'published');
             } catch (err) {
                 console.error(err);
+                failCount += 1;
                 updateDraft(draft.localId, 'status', 'error');
             }
         }
 
         setPublishing(false);
-        setStatusMsg('Published live! Your new covers are now visible on the store.');
+        setStatusMsg(
+            failCount > 0
+                ? `Publishing completed with ${failCount} error(s). Check Supabase storage/table permissions.`
+                : 'Published live! Your new covers are now visible on the store.'
+        );
         refetch();
     };
 
     const deleteLiveProduct = async (id) => {
         if (!supabase) return;
-        await supabase.from('products').delete().eq('id', id);
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) {
+            console.error(error);
+            setStatusMsg(`Failed to delete cover: ${error.message}`);
+            return;
+        }
         refetch();
     };
 
@@ -206,12 +229,12 @@ export default function Admin() {
             <div className="mx-auto flex min-h-[70vh] max-w-md items-center px-4">
                 <form
                     onSubmit={handleLogin}
-                    className="w-full rounded-3xl border border-black/5 bg-white p-8 shadow-boutique"
+                    className="w-full rounded-3xl border border-black/5 bg-white p-8 shadow-card"
                 >
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-orange/15 text-brand-orange">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-trendy-orange/15 text-trendy-orange">
                         <Lock className="h-5 w-5" />
                     </div>
-                    <h1 className="mt-4 font-display text-2xl font-bold text-brand-charcoal">
+                    <h1 className="mt-4 font-display text-2xl font-bold text-trendy-ink">
                         Trendy.lk Studio Admin
                     </h1>
                     <p className="mt-1 text-xs text-neutral-500">
@@ -222,14 +245,14 @@ export default function Admin() {
                         value={passwordInput}
                         onChange={(e) => setPasswordInput(e.target.value)}
                         placeholder="Admin password"
-                        className="mt-5 w-full rounded-xl border border-neutral-200 bg-brand-cream px-4 py-3 text-sm outline-none focus:border-brand-orange focus:bg-white"
+                        className="mt-5 w-full rounded-xl border border-neutral-200 bg-trendy-blush/50 px-4 py-3 text-sm outline-none focus:border-trendy-orange focus:bg-white"
                     />
                     {authError && (
                         <p className="mt-2 text-xs font-semibold text-red-500">{authError}</p>
                     )}
                     <button
                         type="submit"
-                        className="mt-4 w-full rounded-2xl bg-brand-charcoal py-3 text-sm font-bold text-white transition hover:bg-brand-orange"
+                        className="mt-4 w-full rounded-2xl bg-trendy-ink py-3 text-sm font-bold text-white transition hover:bg-trendy-orange"
                     >
                         Unlock Studio
                     </button>
@@ -246,10 +269,10 @@ export default function Admin() {
         >
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-orange">
+                    <span className="text-xs font-bold uppercase tracking-[0.2em] text-trendy-orange">
                         AI Bulk Uploader
                     </span>
-                    <h1 className="mt-1 font-display text-3xl font-bold text-brand-charcoal">
+                    <h1 className="mt-1 font-display text-3xl font-bold text-trendy-ink">
                         Add New Phone Covers
                     </h1>
                 </div>
@@ -258,7 +281,7 @@ export default function Admin() {
                     <button
                         onClick={analyzeAllWithAI}
                         disabled={analyzing || drafts.length === 0}
-                        className="inline-flex items-center gap-2 rounded-full bg-brand-orange px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-brand-orangeDark disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-full bg-trendy-orange px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-trendy-orangeDark disabled:opacity-50"
                     >
                         {analyzing ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -271,7 +294,7 @@ export default function Admin() {
                     <button
                         onClick={publishAllLive}
                         disabled={publishing || drafts.length === 0}
-                        className="inline-flex items-center gap-2 rounded-full bg-brand-charcoal px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-full bg-trendy-ink px-5 py-2.5 text-xs font-bold text-white transition hover:bg-neutral-800 disabled:opacity-50"
                     >
                         {publishing ? (
                             <Loader2 className="h-4 w-4 animate-spin" />
@@ -284,15 +307,15 @@ export default function Admin() {
             </div>
 
             {statusMsg && (
-                <div className="mt-4 rounded-2xl bg-brand-orange/10 px-4 py-3 text-xs font-semibold text-brand-orangeDark">
+                <div className="mt-4 rounded-2xl bg-trendy-orange/10 px-4 py-3 text-xs font-semibold text-trendy-orangeDark">
                     {statusMsg}
                 </div>
             )}
 
             {/* Bulk Dropzone */}
-            <label className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-brand-orange/40 bg-white p-10 text-center transition hover:border-brand-orange hover:bg-brand-cream/50">
-                <UploadCloud className="h-10 w-10 text-brand-orange" />
-                <p className="mt-3 text-sm font-bold text-brand-charcoal">
+            <label className="mt-6 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-trendy-orange/40 bg-white p-10 text-center transition hover:border-trendy-orange hover:bg-trendy-blush/50">
+                <UploadCloud className="h-10 w-10 text-trendy-orange" />
+                <p className="mt-3 text-sm font-bold text-trendy-ink">
                     Click to select multiple back cover photos (Bulk Upload)
                 </p>
                 <p className="mt-1 text-xs text-neutral-500">
@@ -315,13 +338,13 @@ export default function Admin() {
                             key={draft.localId}
                             className="overflow-hidden rounded-3xl border border-black/5 bg-white p-4 shadow-sm"
                         >
-                            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-brand-sand">
+                            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-trendy-peach">
                                 <img
                                     src={draft.previewUrl}
                                     alt={draft.name}
                                     className="h-full w-full object-cover"
                                 />
-                                <span className="absolute left-3 top-3 rounded-full bg-brand-charcoal/85 px-2.5 py-1 text-[10px] font-bold uppercase text-white">
+                                <span className="absolute left-3 top-3 rounded-full bg-trendy-ink/85 px-2.5 py-1 text-[10px] font-bold uppercase text-white">
                                     {draft.status}
                                 </span>
                                 <button
@@ -338,7 +361,7 @@ export default function Admin() {
                                     value={draft.name}
                                     onChange={(e) => updateDraft(draft.localId, 'name', e.target.value)}
                                     placeholder="Cover Title"
-                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm font-bold outline-none focus:border-brand-orange"
+                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-sm font-bold outline-none focus:border-trendy-orange"
                                 />
 
                                 <div className="grid grid-cols-2 gap-2">
@@ -347,7 +370,7 @@ export default function Admin() {
                                         onChange={(e) =>
                                             updateDraft(draft.localId, 'category', e.target.value)
                                         }
-                                        className="rounded-xl border border-neutral-200 px-2.5 py-2 text-xs font-semibold outline-none focus:border-brand-orange"
+                                        className="rounded-xl border border-neutral-200 px-2.5 py-2 text-xs font-semibold outline-none focus:border-trendy-orange"
                                     >
                                         {VALID_CATEGORIES.map((c) => (
                                             <option key={c} value={c}>
@@ -363,7 +386,7 @@ export default function Admin() {
                                             updateDraft(draft.localId, 'badge', e.target.value)
                                         }
                                         placeholder="Badge"
-                                        className="rounded-xl border border-neutral-200 px-2.5 py-2 text-xs outline-none focus:border-brand-orange"
+                                        className="rounded-xl border border-neutral-200 px-2.5 py-2 text-xs outline-none focus:border-trendy-orange"
                                     />
                                 </div>
 
@@ -374,7 +397,7 @@ export default function Admin() {
                                         updateDraft(draft.localId, 'finish', e.target.value)
                                     }
                                     placeholder="Finish (e.g., Glossy + Raised Lens Guard)"
-                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs outline-none focus:border-brand-orange"
+                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs outline-none focus:border-trendy-orange"
                                 />
 
                                 <textarea
@@ -384,7 +407,7 @@ export default function Admin() {
                                         updateDraft(draft.localId, 'description', e.target.value)
                                     }
                                     placeholder="AI generated description will appear here..."
-                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs outline-none focus:border-brand-orange"
+                                    className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs outline-none focus:border-trendy-orange"
                                 />
                             </div>
                         </div>
@@ -394,7 +417,7 @@ export default function Admin() {
 
             {/* Live Storefront Covers Manager */}
             <div className="mt-14 border-t border-black/10 pt-10">
-                <h2 className="font-display text-2xl font-bold text-brand-charcoal">
+                <h2 className="font-display text-2xl font-bold text-trendy-ink">
                     Live Covers ({liveProducts.length})
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -409,10 +432,10 @@ export default function Admin() {
                                 className="h-14 w-14 rounded-xl object-cover"
                             />
                             <div className="min-w-0 flex-1">
-                                <p className="truncate text-xs font-bold text-brand-charcoal">
+                                <p className="truncate text-xs font-bold text-trendy-ink">
                                     {item.name}
                                 </p>
-                                <p className="text-[10px] font-semibold text-brand-orange">
+                                <p className="text-[10px] font-semibold text-trendy-orange">
                                     {item.category}
                                 </p>
                             </div>

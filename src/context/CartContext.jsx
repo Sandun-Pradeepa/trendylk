@@ -58,12 +58,21 @@ export function CartProvider({ children }) {
   /** Change the phone model of a bag item (keeps the same product + qty). */
   const updateModel = (key, model) => {
     const resolvedModel = model && String(model).trim() ? model : 'To be confirmed'
-    setItems((prev) =>
-      prev.map((i) => {
-        if (i.key !== key) return i
-        return { ...i, model: resolvedModel, key: `${i.id}__${resolvedModel}` }
-      }),
-    )
+    setItems((prev) => {
+      const target = prev.find((i) => i.key === key)
+      if (!target) return prev
+      const newKey = `${target.id}__${resolvedModel}`
+      if (newKey === key) return prev
+      const existing = prev.find((i) => i.key === newKey)
+      if (existing) {
+        return prev
+          .filter((i) => i.key !== key)
+          .map((i) => (i.key === newKey ? { ...i, qty: i.qty + target.qty } : i))
+      }
+      return prev.map((i) =>
+        i.key === key ? { ...i, model: resolvedModel, key: newKey } : i,
+      )
+    })
   }
 
   const removeItem = (key) => setItems((prev) => prev.filter((i) => i.key !== key))
