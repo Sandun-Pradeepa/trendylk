@@ -48,6 +48,7 @@ function localApiPlugin(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
+    envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
     plugins: [react(), localApiPlugin(env)],
     resolve: {
       dedupe: ['react', 'react-dom'],
