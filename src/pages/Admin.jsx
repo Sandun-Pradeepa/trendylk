@@ -107,6 +107,7 @@ export default function Admin() {
         setStatusMsg('AI is scanning your phone covers...');
 
         let failCount = 0;
+        let lastError = '';
         for (const draft of drafts) {
             if (draft.status === 'ready' || draft.status === 'published') continue;
             updateDraft(draft.localId, 'status', 'analyzing');
@@ -142,6 +143,7 @@ export default function Admin() {
             } catch (err) {
                 console.error(err);
                 failCount += 1;
+                lastError = err.message || 'Unknown error';
                 updateDraft(draft.localId, 'status', 'error');
             }
         }
@@ -149,7 +151,7 @@ export default function Admin() {
         setAnalyzing(false);
         setStatusMsg(
             failCount > 0
-                ? `AI scan finished with ${failCount} error(s). Check console or API key and retry.`
+                ? `AI scan finished with ${failCount} error(s): ${lastError}`
                 : 'AI scan complete! Review details and click Publish All Live.'
         );
     };
@@ -167,6 +169,7 @@ export default function Admin() {
         setStatusMsg('Uploading images & publishing to Trendy.lk...');
 
         let failCount = 0;
+        let lastError = '';
         for (const draft of toPublish) {
             try {
                 const ext = draft.file.name.split('.').pop() || 'jpg';
@@ -200,6 +203,7 @@ export default function Admin() {
             } catch (err) {
                 console.error(err);
                 failCount += 1;
+                lastError = err.message || 'Unknown error';
                 updateDraft(draft.localId, 'status', 'error');
             }
         }
@@ -207,7 +211,7 @@ export default function Admin() {
         setPublishing(false);
         setStatusMsg(
             failCount > 0
-                ? `Publishing completed with ${failCount} error(s). Check Supabase storage/table permissions.`
+                ? `Publishing completed with ${failCount} error(s): ${lastError}`
                 : 'Published live! Your new covers are now visible on the store.'
         );
         refetch();
