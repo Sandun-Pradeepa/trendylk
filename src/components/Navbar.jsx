@@ -60,8 +60,8 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 bg-white/90 shadow-sm backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link to="/" className="flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-trendy-orange to-trendy-pink font-display text-2xl font-bold text-white shadow-soft">
-            T
+          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br to-trendy-pink font-display text-2xl font-bold text-white shadow-soft">
+            <img src="/images/logo.png" alt="Brand Logo" className="h-10 w-10 rounded-2xl object-cover shadow-soft" />
           </span>
           <span className="leading-tight">
             <span className="block font-display text-xl font-bold tracking-tight">
@@ -79,10 +79,9 @@ export default function Navbar() {
               key={l.to}
               to={l.to}
               className={({ isActive }) =>
-                `rounded-full px-4 py-2 text-sm font-medium transition ${
-                  isActive
-                    ? 'bg-trendy-peach text-trendy-orangeDark'
-                    : 'text-trendy-ink hover:bg-trendy-blush'
+                `rounded-full px-4 py-2 text-sm font-medium transition ${isActive
+                  ? 'bg-trendy-peach text-trendy-orangeDark'
+                  : 'text-trendy-ink hover:bg-trendy-blush'
                 }`
               }
             >
@@ -150,8 +149,7 @@ export default function Navbar() {
                   key={l.to}
                   to={l.to}
                   className={({ isActive }) =>
-                    `block rounded-xl px-4 py-3 text-sm font-medium ${
-                      isActive ? 'bg-trendy-peach text-trendy-orangeDark' : 'hover:bg-trendy-blush'
+                    `block rounded-xl px-4 py-3 text-sm font-medium ${isActive ? 'bg-trendy-peach text-trendy-orangeDark' : 'hover:bg-trendy-blush'
                     }`
                   }
                 >

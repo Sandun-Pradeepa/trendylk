@@ -205,9 +205,9 @@ export const PRODUCTS = [
 ]
 
 export const HERO_IMAGES = [
-  u('1452570053594-1b985d6ea890'),
-  u('1490750967868-88aa4486c946'),
-  u('1522335789203-aabd1fc54bc9'),
+  '/images/hero-butterfly.jpg',
+  '/images/hero-floral.jpg',
+  '/images/hero-coquette.jpg',
 ]
 
 export const REVIEWS = [
