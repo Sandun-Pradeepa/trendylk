@@ -120,8 +120,18 @@ export default function Admin() {
                     body: JSON.stringify({ imageBase64, mimeType: 'image/jpeg' }),
                 });
 
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error || 'AI error');
+                const rawBody = await res.text();
+                let data = {};
+                try {
+                    data = rawBody ? JSON.parse(rawBody) : {};
+                } catch {
+                    throw new Error(
+                        `Invalid server response (HTTP ${res.status}): ${rawBody.slice(0, 120) || 'Empty body'}`
+                    );
+                }
+                if (!res.ok) {
+                    throw new Error(data.error || `AI error (HTTP ${res.status})`);
+                }
 
                 setDrafts((prev) =>
                     prev.map((d) =>

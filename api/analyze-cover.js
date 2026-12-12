@@ -51,12 +51,31 @@ Analyze this phone back cover image and return ONLY a valid JSON object with the
             }
         );
 
-        const data = await geminiRes.json();
-        if (!geminiRes.ok) {
-            return res.status(500).json({ error: data.error?.message || 'Gemini API error' });
+        const geminiText = await geminiRes.text();
+        let data = {};
+        try {
+            data = geminiText ? JSON.parse(geminiText) : {};
+        } catch {
+            return res.status(502).json({
+                error: `Unexpected response from Gemini API (HTTP ${geminiRes.status})`,
+            });
         }
 
-        const rawText = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}')
+        if (!geminiRes.ok) {
+            return res.status(500).json({ error: data.error?.message || `Gemini API error (HTTP ${geminiRes.status})` });
+        }
+
+        const rawPart = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawPart) {
+            const blockReason = data.promptFeedback?.blockReason || data.candidates?.[0]?.finishReason;
+            return res.status(500).json({
+                error: blockReason
+                    ? `Gemini returned no content (${blockReason})`
+                    : 'Gemini returned an empty response',
+            });
+        }
+
+        const rawText = rawPart
             .replace(/^```(?:json)?\s*/i, '')
             .replace(/\s*```$/i, '')
             .trim();
