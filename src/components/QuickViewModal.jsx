@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'; import { trackViewContent } from '../utils/metaPixel'
 import { AnimatePresence, motion } from 'framer-motion'
 import { MessageCircle, ShoppingBag, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
@@ -12,7 +12,7 @@ export default function QuickViewModal() {
   const [customModel, setCustomModel] = useState('')
   const [qty, setQty] = useState(1)
 
-  const product = quickView
+  const product = quickView; const quickViewId = product?.id; useEffect(() => { if (product) trackViewContent(product); }, [quickViewId]);
   const models = product?.supportedModels || product?.availableModels || PHONE_MODELS
   const selectedModel = model || models[0] || ''
   const effectiveModel =
