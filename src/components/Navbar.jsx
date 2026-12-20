@@ -26,7 +26,7 @@ export function AnnouncementBar() {
               '✨ Buy More, Save More — Get Rs. 500 OFF for every extra cover you add!',
               '🚚 Islandwide Cash on Delivery available',
               '💖 New drops every week — Always in Style',
-              '📱 iPhone 11–16 & Samsung S / A Series',
+              '📱 iPhone 11 – 18 All Models',
             ].map((msg) => (
               <span key={msg} className="mx-6 flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-trendy-gold" />

@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: 'Which phone models are available?',
-    a: 'iPhone 11–16 series (including Pro / Pro Max) and Samsung S & A series. If your model isn’t listed, message us — we may be able to source it!',
+    a: 'iPhone 11 – 18 series (including Pro / Pro Max). If your model isn’t listed, message us — we may be able to source it!',
   },
 ]
 

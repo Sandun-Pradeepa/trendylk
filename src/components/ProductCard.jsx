@@ -43,7 +43,7 @@ export function ModelSelector({ value, customValue, onChange, onCustomChange, mo
           animate={{ opacity: 1, height: 'auto' }}
           value={customValue}
           onChange={(e) => onCustomChange(e.target.value)}
-          placeholder="Type your phone model, e.g. iPhone 17 Pro"
+          placeholder="Type your phone model, e.g. iPhone 18 Pro Max"
           className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-trendy-orange focus:ring-2 focus:ring-trendy-orange/20"
         />
       )}
@@ -54,9 +54,8 @@ export function ModelSelector({ value, customValue, onChange, onCustomChange, mo
 export function QtyStepper({ qty, onChange, small = false }) {
   return (
     <div
-      className={`flex items-center rounded-full border border-gray-200 bg-white ${
-        small ? 'h-8' : 'h-9'
-      }`}
+      className={`flex items-center rounded-full border border-gray-200 bg-white ${small ? 'h-8' : 'h-9'
+        }`}
     >
       <button
         type="button"
@@ -131,9 +130,8 @@ export default function ProductCard({ product, index = 0 }) {
           className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110 group-hover:rotate-1"
         />
         <span
-          className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-lg backdrop-blur-sm ${
-            BADGE_STYLES[product.badge] || 'bg-trendy-orange text-white'
-          }`}
+          className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-lg backdrop-blur-sm ${BADGE_STYLES[product.badge] || 'bg-trendy-orange text-white'
+            }`}
         >
           {product.badge}
         </span>
@@ -184,9 +182,8 @@ export default function ProductCard({ product, index = 0 }) {
           <motion.button
             whileTap={{ scale: 0.97 }}
             onClick={handleAdd}
-            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-white shadow-md transition ${
-              added ? 'bg-green-500' : 'bg-trendy-ink hover:bg-trendy-orange'
-            }`}
+            className={`flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold text-white shadow-md transition ${added ? 'bg-green-500' : 'bg-trendy-ink hover:bg-trendy-orange'
+              }`}
           >
             <ShoppingBag className="h-4 w-4" />
             {added ? 'Added to Order Bag ✓' : 'Add to Order Bag'}

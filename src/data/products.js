@@ -30,23 +30,22 @@ export const CATEGORIES = [
 ]
 
 export const PHONE_MODELS = [
-  'iPhone 11',
-  'iPhone 12',
-  'iPhone 13',
-  'iPhone 14',
-  'iPhone 15',
-  'iPhone 16',
-  'iPhone 16 Pro',
-  'iPhone 16 Pro Max',
-  'Samsung S Series',
-  'Samsung A Series',
+  'iPhone 11', 'iPhone 11 Pro', 'iPhone 11 Pro Max',
+  'iPhone 12', 'iPhone 12 mini', 'iPhone 12 Pro', 'iPhone 12 Pro Max',
+  'iPhone 13', 'iPhone 13 mini', 'iPhone 13 Pro', 'iPhone 13 Pro Max',
+  'iPhone 14', 'iPhone 14 Plus', 'iPhone 14 Pro', 'iPhone 14 Pro Max',
+  'iPhone 15', 'iPhone 15 Plus', 'iPhone 15 Pro', 'iPhone 15 Pro Max',
+  'iPhone 16', 'iPhone 16 Plus', 'iPhone 16 Pro', 'iPhone 16 Pro Max',
+  'iPhone 17', 'iPhone 17 Plus', 'iPhone 17 Pro', 'iPhone 17 Pro Max',
+  'iPhone 18 Pro', 'iPhone 18 Pro Max', 'iPhone Duo',
 ]
+
 
 const u = (id) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`
 
 export const PRODUCTS = [
-  {
+  /*{
     id: 'p01',
     name: '3D Butterfly Dream Cover',
     category: 'Floral & Butterfly',
@@ -201,7 +200,7 @@ export const PRODUCTS = [
     images: [u('1580910051074-3eb694886505'), u('1512499617640-c74ae3a79d37')],
     supportedModels: PHONE_MODELS,
     availableModels: PHONE_MODELS,
-  },
+  },*/
 ]
 
 export const HERO_IMAGES = [
