@@ -11,7 +11,7 @@ import {
   Truck,
 } from 'lucide-react'
 import { EMAIL, FACEBOOK_URL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../data/products'
-import { buildWhatsAppInquiryUrl } from '../utils/order'
+import { buildWhatsAppInquiryUrl } from '../utils/order'; import { trackContact } from '../utils/metaPixel'
 
 const FAQS = [
   {
@@ -155,7 +155,7 @@ export default function Contact() {
           className="rounded-3xl border border-gray-100 bg-white p-6 shadow-card"
           onSubmit={(e) => {
             e.preventDefault()
-            window.open(buildWhatsAppInquiryUrl(form), '_blank')
+            trackContact('Quick Inquiry form'); window.open(buildWhatsAppInquiryUrl(form), '_blank')
           }}
         >
           <h2 className="font-display text-2xl font-bold">Quick Inquiry</h2>
