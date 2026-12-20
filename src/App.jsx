@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ShoppingBag } from 'lucide-react'
@@ -13,6 +13,7 @@ import Contact from './pages/Contact'
 import { useCart } from './context/CartContext'
 import { formatLKR } from './utils/order'
 import Admin from './pages/Admin';
+import { trackContact, trackPageView } from './utils/metaPixel'
 
 /*function ScrollToTop() {
   const { pathname } = useLocation()
@@ -30,7 +31,7 @@ function ScrollToTop() {
   return null;
 }
 
-function PageWrapper({ children }) {
+function MetaPixelTracker() { const { pathname } = useLocation(); const firstRender = useRef(true); useEffect(() => { if (firstRender.current) { firstRender.current = false; return; } trackPageView(); }, [pathname]); useEffect(() => { const onClick = (event) => { const link = event.target.closest?.('a[href*="wa.me/"]'); if (!link) return; const label = link.getAttribute('aria-label') || link.textContent?.trim().replace(/\s+/g, ' ').slice(0, 80) || 'WhatsApp click'; trackContact(label); }; document.addEventListener('click', onClick, true); return () => document.removeEventListener('click', onClick, true); }, []); return null; } function PageWrapper({ children }) {
   return (
     <motion.main
       initial={{ opacity: 0, y: 12 }}
@@ -74,7 +75,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <AnnouncementBar />
       <Navbar />
-      <ScrollToTop />
+      <ScrollToTop /> <MetaPixelTracker />
       <div className="flex-1">
         <AnimatePresence mode="wait">
           <Routes location={location} key={location.pathname}>
