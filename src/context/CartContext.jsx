@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { calcTotals } from '../utils/order'
+import { calcTotals } from '../utils/order';
+import { trackAddToCart } from '../utils/metaPixel'
 
 const CartContext = createContext(null)
 
@@ -41,7 +42,7 @@ export function CartProvider({ children }) {
         },
       ]
     })
-    setLastAddedAt(Date.now())
+    trackAddToCart(product, qty); setLastAddedAt(Date.now())
   }
 
   // Backwards-compatible alias (older components called it addToCart)
