@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ShoppingBag } from 'lucide-react'
+import { Analytics } from '@vercel/analytics/react'
 import Navbar, { AnnouncementBar } from './components/Navbar'
 import Footer from './components/Sections'
 import CartDrawer from './components/CartDrawer'
@@ -94,6 +95,7 @@ export default function App() {
       <AnimatePresence>
         <MobileCartBar key="mobile-cart-bar" />
       </AnimatePresence>
+      <Analytics />
     </div>
   )
 }
